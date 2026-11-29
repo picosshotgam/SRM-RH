@@ -22,7 +22,7 @@ SRM-RH is an internal HR management application developed during an internship a
 | Layer | Technology |
 |-------|-----------|
 | Frontend | React 19, Vite 8, Vanilla CSS, jsPDF, HTML5 Canvas |
-| Backend | Laravel 11 (PHP 8.2+), RESTful API |
+| Backend | Laravel 10, RESTful API |
 | Database | MySQL (InnoDB), Eloquent ORM |
 
 ## Installation
