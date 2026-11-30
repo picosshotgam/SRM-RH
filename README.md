@@ -1,45 +1,161 @@
-# SRM-RH — Human Resources Management System
+# SRM — Human Resources Management Portal
 
-> A full-stack web application for managing employee leave requests and mission orders at SRM Fès-Meknès (Direction Provinciale de Taza).
+Internal HR web application for **Société Régionale Multiservices Fès – Meknès (SRM)**. It manages business-trip orders, leave requests, leave balances, the employee directory, and PDF document generation.
 
-## Overview
-SRM-RH is an internal HR management application developed during an internship at SRM Fès-Meknès. It digitizes and centralizes the complete management of staff movements — from leave requests and mission orders to automatic balance calculations and official PDF document generation.
+> **Project status:** demo / internship application. Authentication is intentionally simplified (`admin` / `admin`) and must not be used as-is in production.
+
+<p align="center">
+  <img src="frontend/public/logo.jpg" alt="SRM logo" width="180" />
+</p>
+
+## Table of contents
+
+- [Application architecture](#application-architecture)
+- [Use case diagram](#use-case-diagram)
+- [Animated demos](#animated-demos)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Installation](#installation)
+- [Demo account](#demo-account)
+- [API](#api)
+- [Design](#design)
+- [Useful scripts](#useful-scripts)
+- [Known limitations](#known-limitations)
+
+## Application architecture
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1f2937','primaryTextColor':'#ffffff','primaryBorderColor':'#6b7280','lineColor':'#9ca3af','tertiaryColor':'#1f2937','clusterBkg':'#111827','clusterBorder':'#6b7280','titleColor':'#ffffff','textColor':'#ffffff','edgeLabelBackground':'#111827','fontSize':'14px'}}}%%
+flowchart TB
+  User(["👤 HR Agent<br/>browser"])
+
+  subgraph Frontend["React app · frontend"]
+    direction TB
+    UI["Screens<br/>Login · Dashboard<br/>Missions · Congés · Employees"]
+    API["api.js<br/>HTTP client"]
+    PDF["pdfGenerator.js<br/>local PDF export"]
+    UI --> API
+    UI --> PDF
+  end
+
+  subgraph Backend["Laravel API · backend"]
+    direction TB
+    Routes["routes/api.php"]
+    Ctrl["Controllers"]
+    Models["Eloquent models"]
+    Routes --> Ctrl --> Models
+  end
+
+  DB[("MySQL<br/>srm_rh")]
+
+  User --> UI
+  API -->|"JSON over HTTP"| Routes
+  Models -->|"SQL"| DB
+
+  classDef plain fill:#1f2937,stroke:#6b7280,stroke-width:1.5px,color:#ffffff
+
+  class User,UI,API,PDF,Routes,Ctrl,Models,DB plain
+
+  style Frontend fill:#111827,stroke:#6b7280,stroke-width:1.5px,color:#ffffff
+  style Backend fill:#111827,stroke:#6b7280,stroke-width:1.5px,color:#ffffff
+```
+
+In short: the **React app** draws the screens and makes PDFs in the browser. It sends requests to the **Laravel API**, which reads and writes the **MySQL** database.
+
+> **A note on `localhost:5173`:** while developing, Vite serves the React app on that local port, which is why you open `http://localhost:5173`. It is only a development tool, not part of the app's logic; in production the built React files are served as plain static files.
+
+## Use case diagram
+
+```mermaid
+flowchart LR
+  Actor["👤 HR Agent<br/>(admin)"]
+
+  subgraph Portal["SRM HR Portal"]
+    UC1(["Log in"])
+    UC2(["View dashboard statistics"])
+    UC3(["Search employee by number"])
+    UC4(["View leave balance and history"])
+    UC5(["Manage business-trip orders"])
+    UC6(["Manage leave requests"])
+    UC7(["Close leave / early return"])
+    UC8(["Manage employees"])
+    UC9(["Export mission or leave PDF"])
+    UC10(["Switch light / dark theme"])
+  end
+
+  Actor --> UC1
+  Actor --> UC2
+  Actor --> UC3
+  Actor --> UC5
+  Actor --> UC6
+  Actor --> UC8
+  Actor --> UC10
+
+  UC3 -.->|«include»| UC4
+  UC5 -.->|«include»| UC9
+  UC6 -.->|«include»| UC9
+  UC6 -.->|«extend»| UC7
+```
+
+The HR agent is the only actor. Searching an employee includes viewing their leave balance and history; managing missions and leave requests both include PDF export; closing a leave request extends leave management.
+
+## Animated demos
+
+All GIFs were recorded from the running application with the seeded demo data.
+
+### 1. Login and dashboard access
+
+![Login and dashboard](docs/gifs/login.gif)
+
+**What happens:** the user types `admin` / `admin`, clicks **Se connecter**, and lands on the dashboard with live employee, mission, leave, and destination counts.
+
+### 2. Dashboard search and employee history
+
+![Employee search and history](docs/gifs/dashboard.gif)
+
+**What happens:** the user enters employee number `M1001`, clicks **Consulter**, and the page shows the employee's leave balance, leave history, and mission history.
+
+### 3. Business-trip orders (missions)
+
+![Mission management](docs/gifs/mission.gif)
+
+**What happens:** the user opens the mission list, clicks **Nouveau Ordre de Mission**, types `M1003`, and the employee's name, job title, department, and province are filled in automatically.
+
+### 4. Leave requests (congés)
+
+![Leave request management](docs/gifs/conge.gif)
+
+**What happens:** the user opens the leave list, starts a new request, types `M1001`, and the app displays the remaining leave balance (`15 days`) and auto-fills the employee details.
+
+### 5. Employee directory
+
+![Employee directory and editing](docs/gifs/employees.gif)
+
+**What happens:** the user opens the employee manager, scrolls through the directory, filters it with `EL A`, and opens the edit dialog for **EL ALAMI Yassine**.
 
 ## Features
-- Real-time Dashboard with 4 KPIs (employees, active leaves, ongoing missions, destinations)
-- Employee Management — Full CRUD with automatic 22-day initial leave balance
-- Leave Management — Automatic return date calculation, balance control, overlap detection
-- Early Return & Balance Restitution — Dynamic recalculation and instant balance refund
-- Mission Orders — Destination, reason, transport mode, and service vehicle tracking
-- Overlap Detection — Prevents scheduling conflicts between leaves and missions
-- Interim Validation — Restricts interim selection to same-department colleagues
-- PDF Generation — Official bilingual (Arabic/French) documents at 300 DPI using jsPDF + HTML5 Canvas
-- Toast Notifications — Success/Error alerts after every user action
-- Dark/Light Mode — Fully responsive UI with theme support
-- Annual Leave Renewal — Carry-over system (remaining days + 22 new days every January 1st)
 
-## Tech Stack
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 19, Vite 8, Vanilla CSS, jsPDF, HTML5 Canvas |
-| Backend | Laravel 10, RESTful API |
-| Database | MySQL (InnoDB), Eloquent ORM |
+- **HR login** with a local session and a remembered light / dark theme.
+- **Dashboard** with employee, mission, leave-request, and active-destination counters.
+- **Search by employee number** to view leave balance, leave history, and mission history.
+- **Business-trip orders:** create, edit, delete, search, paginate, and export to PDF.
+- **Leave requests:** automatic day calculation, balance checks, substitute employee, early-return closing, and day refunds.
+- **Employees:** add, edit, delete, search, and paginate the directory.
+- **PDF documents** generated in the browser (mission order and leave request).
+- **Responsive interface** with dark mode.
 
-## Installation
+## Tech stack
 
-### Backend
-cd backend
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
-php artisan serve
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite 8, Lucide React, react-datepicker, jsPDF |
+| Backend | Laravel 10, PHP 8.1+, Eloquent, REST API |
+| Database | MySQL / MariaDB (`srm_rh`) |
+| Styling | Plain CSS, system fonts, light/dark theme through CSS variables |
 
-### Frontend
-cd frontend
-npm install
-npm run dev
 
-## Author
-Developed during an internship at SRM Fès-Meknès S.A. — Direction Provinciale de Taza
+
+
+
 

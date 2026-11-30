@@ -16,7 +16,6 @@ export default function EmployeeManager() {
     setToast({ message, title, type });
   };
 
-  // Confirm Modal State
   const [confirmDialog, setConfirmDialog] = useState({
     isOpen: false,
     title: '',
@@ -24,24 +23,20 @@ export default function EmployeeManager() {
     onConfirm: null
   });
 
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
 
-  // Form State
   const [matricule, setMatricule] = useState('');
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [fonction, setFonction] = useState('');
-  const [departement, setDepartement] = useState(''); // Stores selected department ID
+  const [departement, setDepartement] = useState('');
   const [directionProvince, setDirectionProvince] = useState('TAZA');
 
-  // Messages
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Edit State
   const [editingEmp, setEditingEmp] = useState(null);
   const [editForm, setEditForm] = useState({
     matricule: '',
@@ -55,7 +50,6 @@ export default function EmployeeManager() {
   const [editSuccess, setEditSuccess] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
 
-  // Reset pagination on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery]);
@@ -114,7 +108,6 @@ export default function EmployeeManager() {
     }
   };
 
-  // Fetch initial data
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -160,11 +153,10 @@ export default function EmployeeManager() {
 
     const formattedMatricule = matricule.trim().toUpperCase();
 
-    // Check if matricule already exists (if it's a new employee)
     const exists = employeesList.some(
       (emp) => emp.matricule.toUpperCase() === formattedMatricule
     );
-    
+
     if (exists) {
       const msg = `Le matricule ${formattedMatricule} est déjà attribué à un autre collaborateur.`;
       setError(msg);
@@ -187,11 +179,10 @@ export default function EmployeeManager() {
       if (data.success) {
         setSuccess('Collaborateur enregistré avec succès !');
         showToast("Nouveau collaborateur enregistré avec succès !", "Enregistrement Réussi", "success");
-        // Refresh list
+
         const updatedEmps = await getEmployees();
         setEmployeesList(updatedEmps);
-        
-        // Reset Form
+
         setMatricule('');
         setNom('');
         setPrenom('');
@@ -245,7 +236,6 @@ export default function EmployeeManager() {
     });
   };
 
-  // Filter list by search query
   const filteredEmployees = employeesList.filter((emp) => {
     const q = searchQuery.toLowerCase();
     const deptName = emp.department ? emp.department.name.toLowerCase() : '';
@@ -258,7 +248,6 @@ export default function EmployeeManager() {
     );
   });
 
-  // Pagination calculation
   const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * itemsPerPage,
@@ -276,10 +265,10 @@ export default function EmployeeManager() {
       </div>
 
       <div style={styles.layout}>
-        {/* Registration Form Card */}
+
         <div className="card" style={styles.formCard}>
           <h3 style={styles.cardTitle}>Nouveau Collaborateur</h3>
-          
+
           <form onSubmit={handleSubmit} style={styles.form}>
             {error && (
               <div style={styles.alertBox} className="badge-warning">
@@ -390,15 +379,13 @@ export default function EmployeeManager() {
           </form>
         </div>
 
-        {/* Directory List Card */}
         <div style={styles.listSection}>
           <div className="card" style={styles.listCard}>
             <div style={styles.listHeader}>
               <h3 style={styles.listTitle}>
                 <Users size={18} color="var(--primary)" /> Annuaire du personnel ({filteredEmployees.length})
               </h3>
-              
-              {/* Search Bar */}
+
               <div style={styles.searchContainer}>
                 <Search size={16} style={styles.searchIcon} />
                 <input
@@ -412,7 +399,6 @@ export default function EmployeeManager() {
               </div>
             </div>
 
-            {/* List */}
             <div style={styles.scrollList}>
               {filteredEmployees.length === 0 ? (
                 <p style={styles.emptyText}>Aucun collaborateur trouvé.</p>
@@ -430,7 +416,7 @@ export default function EmployeeManager() {
                       <span style={styles.empPoste}>{emp.fonction} • {emp.department ? emp.department.name : emp.departement}</span>
                       <span style={styles.empLoc}>{emp.direction_province}</span>
                     </div>
-                    
+
                     <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                       <button
                         id={`edit-emp-btn-${emp.matricule}`}
@@ -456,7 +442,6 @@ export default function EmployeeManager() {
               )}
             </div>
 
-            {/* Pagination Controls */}
             {totalPages > 1 && (
               <div style={styles.paginationRow}>
                 <span style={styles.paginationInfo}>
@@ -489,7 +474,6 @@ export default function EmployeeManager() {
         </div>
       </div>
 
-      {/* Edit Employee Modal */}
       {editingEmp && createPortal(
         <div style={styles.modalOverlay} className="animate-fade-in">
           <div className="card" style={styles.modalCard}>
@@ -598,7 +582,6 @@ export default function EmployeeManager() {
         document.body
       )}
 
-      {/* Custom Confirmation Popup */}
       <ConfirmModal
         isOpen={confirmDialog.isOpen}
         title={confirmDialog.title}
@@ -610,7 +593,6 @@ export default function EmployeeManager() {
         onCancel={() => setConfirmDialog({ ...confirmDialog, isOpen: false })}
       />
 
-      {/* Toast Alert Notification */}
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
     </div>
   );
@@ -639,12 +621,12 @@ const styles = {
   },
   layout: {
     display: 'grid',
-    gridTemplateColumns: '5fr 7fr',
-    gap: '1.5rem',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+    gap: '1rem',
     alignItems: 'start',
   },
   formCard: {
-    padding: '2rem',
+    padding: '1rem 1.1rem',
   },
   cardTitle: {
     fontSize: '1.15rem',
@@ -662,7 +644,7 @@ const styles = {
     height: '100%',
   },
   listCard: {
-    padding: '1.5rem',
+    padding: '1rem 1.1rem',
     maxHeight: '750px',
     display: 'flex',
     flexDirection: 'column',
@@ -671,11 +653,11 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '1.25rem',
+    marginBottom: '0.9rem',
     flexWrap: 'wrap',
-    gap: '1rem',
+    gap: '0.75rem',
     borderBottom: '1px solid var(--border)',
-    paddingBottom: '0.75rem',
+    paddingBottom: '0.6rem',
   },
   listTitle: {
     fontSize: '1.1rem',
@@ -694,15 +676,17 @@ const styles = {
     color: 'var(--text-muted)',
   },
   searchInput: {
-    padding: '0.45rem 1rem 0.45rem 2rem',
-    fontSize: '0.85rem',
-    borderRadius: 'var(--radius-sm)',
+    padding: '0.3rem 0.75rem 0.3rem 1.9rem',
+    fontSize: '12px',
+    borderRadius: '2px',
     border: '1px solid var(--border)',
-    backgroundColor: 'var(--background)',
+    backgroundColor: 'var(--surface)',
     color: 'var(--text-primary)',
     outline: 'none',
-    width: '180px',
-    transition: 'var(--transition)',
+    width: '190px',
+    height: '30px',
+    boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.06)',
+    transition: 'border-color 0.1s ease-in-out',
     '&:focus': {
       width: '240px',
       borderColor: 'var(--primary)',
@@ -711,7 +695,7 @@ const styles = {
   scrollList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '0.75rem',
+    gap: '0.5rem',
     overflowY: 'auto',
     maxHeight: '520px',
     paddingRight: '0.25rem',
@@ -719,24 +703,24 @@ const styles = {
   empItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
-    padding: '0.85rem 1rem',
+    gap: '0.75rem',
+    padding: '0.55rem 0.7rem',
     backgroundColor: 'var(--background)',
     border: '1px solid var(--border)',
     borderRadius: 'var(--radius-sm)',
-    transition: 'var(--transition)',
+    transition: 'background-color 0.1s ease-in-out',
   },
   empAvatar: {
-    width: '42px',
-    height: '42px',
-    borderRadius: '50%',
+    width: '36px',
+    height: '36px',
+    borderRadius: '3px',
     backgroundColor: 'var(--primary-light)',
-    color: 'var(--primary)',
+    color: 'var(--primary-dark)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     fontWeight: '700',
-    fontSize: '0.9rem',
+    fontSize: '0.85rem',
     flexShrink: 0,
   },
   empMeta: {
@@ -768,13 +752,17 @@ const styles = {
     marginTop: '0.15rem',
   },
   deleteBtn: {
-    padding: '0.5rem',
-    borderRadius: '50%',
+    padding: '0.35rem',
+    borderRadius: '2px',
     color: 'var(--secondary)',
-    border: 'none',
+    border: '1px solid transparent',
     backgroundColor: 'transparent',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
     '&:hover': {
-      backgroundColor: 'rgba(225, 29, 72, 0.08)',
+      backgroundColor: 'rgba(194, 26, 34, 0.08)',
+      borderColor: 'rgba(194, 26, 34, 0.25)',
     }
   },
   alertBox: {
@@ -836,8 +824,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    backdropFilter: 'blur(5px)',
+    backgroundColor: 'rgba(20, 28, 17, 0.55)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -849,7 +836,8 @@ const styles = {
     maxWidth: '520px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    padding: '1.75rem 2rem',
+    padding: '1.15rem 1.25rem',
+    borderTop: '3px solid var(--primary)',
     boxShadow: 'var(--shadow-lg)',
   },
   modalHeader: {

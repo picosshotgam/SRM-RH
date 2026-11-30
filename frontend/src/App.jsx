@@ -11,15 +11,13 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [theme, setTheme] = useState('light');
 
-  // Initialize Auth on mount
   useEffect(() => {
-    // Auth Check
+
     const storedAuth = localStorage.getItem('srm_auth');
     if (storedAuth) {
       setAuth(JSON.parse(storedAuth));
     }
-    
-    // Theme Check
+
     const storedTheme = localStorage.getItem('srm_theme') || 'light';
     setTheme(storedTheme);
     document.documentElement.setAttribute('data-theme', storedTheme);
@@ -46,7 +44,6 @@ export default function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  // Content Selection
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
@@ -64,7 +61,7 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Sidebar Layout */}
+
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -74,7 +71,6 @@ export default function App() {
         toggleTheme={toggleTheme}
       />
 
-      {/* Main Content Area */}
       <main className="main-content">
         {renderContent()}
       </main>

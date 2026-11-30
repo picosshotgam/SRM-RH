@@ -17,7 +17,7 @@ export default function CustomDatePicker({
   style,
   disabled = false
 }) {
-  // Convert 'yyyy-MM-dd' string to Date object
+
   const parseDate = (str) => {
     if (!str) return null;
     const parts = String(str).split('-');
@@ -32,7 +32,6 @@ export default function CustomDatePicker({
     return null;
   };
 
-  // Convert Date object to 'yyyy-MM-dd' string
   const formatDateString = (dateObj) => {
     if (!dateObj || isNaN(dateObj.getTime())) return '';
     const year = dateObj.getFullYear();

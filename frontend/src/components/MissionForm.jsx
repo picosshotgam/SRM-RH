@@ -21,7 +21,6 @@ export default function MissionForm() {
 
   const todayStr = new Date().toISOString().split('T')[0];
 
-  // Confirm Modal State
   const [confirmDialog, setConfirmDialog] = useState({
     isOpen: false,
     title: '',
@@ -29,11 +28,9 @@ export default function MissionForm() {
     onConfirm: null
   });
 
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  // Form State (New Mission)
   const [matricule, setMatricule] = useState('');
   const [employeeInfo, setEmployeeInfo] = useState(null);
   const [raison, setRaison] = useState('');
@@ -45,12 +42,10 @@ export default function MissionForm() {
   const [marqueVehicule, setMarqueVehicule] = useState('');
   const [matriculeVehicule, setMatriculeVehicule] = useState('');
 
-  // Messages
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Edit Modal State
   const [editingMission, setEditingMission] = useState(null);
   const [editForm, setEditForm] = useState({
     raison: '',
@@ -66,12 +61,10 @@ export default function MissionForm() {
   const [editSuccess, setEditSuccess] = useState('');
   const [editSubmitting, setEditSubmitting] = useState(false);
 
-  // Reset pagination on search change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTableQuery]);
 
-  // Helper to map backend mission to frontend format
   const mapMission = (m) => ({
     ...m,
     employeeMatricule: m.employee ? m.employee.matricule : '',
@@ -101,7 +94,6 @@ export default function MissionForm() {
     loadMissionsList();
   }, []);
 
-  // Debounced matricule search for creation
   useEffect(() => {
     if (!matricule || matricule.trim().length < 3) {
       setEmployeeInfo(null);
@@ -188,11 +180,9 @@ export default function MissionForm() {
         const createdMission = mapMission(res.mission || res);
         setSuccess("Ordre de mission créé et enregistré avec succès !");
         showToast("Ordre de mission créé et enregistré avec succès !", "Mission Enregistrée", "success");
-        
-        // Auto-generate PDF
+
         generateMissionPdf(createdMission);
 
-        // Reset form & reload table
         setMatricule('');
         setEmployeeInfo(null);
         setRaison('');
@@ -221,7 +211,6 @@ export default function MissionForm() {
     }
   };
 
-  // Open Edit Modal
   const handleOpenEdit = (m) => {
     setEditingMission(m);
     setEditForm({
@@ -278,8 +267,7 @@ export default function MissionForm() {
       if (res.success || res.mission) {
         setEditSuccess("Ordre de mission mis à jour avec succès !");
         showToast("Ordre de mission mis à jour avec succès !", "Modification Réussie", "success");
-        
-        // Reload table
+
         await loadMissionsList();
 
         setTimeout(() => {
@@ -337,7 +325,6 @@ export default function MissionForm() {
     );
   });
 
-  // Pagination calculation
   const totalPages = Math.ceil(filteredMissions.length / itemsPerPage);
   const paginatedMissions = filteredMissions.slice(
     (currentPage - 1) * itemsPerPage,
@@ -346,13 +333,13 @@ export default function MissionForm() {
 
   return (
     <div className="animate-fade-in" style={styles.container}>
-      {/* Header with Top "Ajouter" Button */}
+
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Gestion des Ordres de Mission</h1>
           <p style={styles.subtitle}>Consultez, modifiez, créez et imprimez les ordres de mission enregistrés</p>
         </div>
-        
+
         <button
           id="toggle-create-mission-btn"
           onClick={() => setShowCreateForm(!showCreateForm)}
@@ -369,7 +356,6 @@ export default function MissionForm() {
         </button>
       </div>
 
-      {/* Creation Form Card (Toggled by button) */}
       {showCreateForm && (
         <div className="card animate-fade-in" style={styles.formCard}>
           <div style={styles.cardHeader}>
@@ -397,7 +383,6 @@ export default function MissionForm() {
               </div>
             )}
 
-            {/* Matricule Input */}
             <div className="form-group">
               <label className="form-label" htmlFor="mission-matricule-input">
                 <Search size={16} /> Matricule de l'employé *
@@ -425,7 +410,6 @@ export default function MissionForm() {
               ) : null}
             </div>
 
-            {/* Auto filled fields */}
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">Nom et Prénom</label>
@@ -478,7 +462,6 @@ export default function MissionForm() {
 
             <hr style={styles.divider} />
 
-            {/* Mission Details */}
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label" htmlFor="mission-reason">Raison / Objet de la mission *</label>
@@ -547,7 +530,6 @@ export default function MissionForm() {
               />
             </div>
 
-            {/* Transport dropdown */}
             <div className="form-group">
               <label className="form-label" htmlFor="mission-transport-select">
                 <Car size={16} /> Moyen de Transport
@@ -607,7 +589,6 @@ export default function MissionForm() {
         </div>
       )}
 
-      {/* Main Data Table Section */}
       <div className="card" style={styles.tableCard}>
         <div style={styles.tableHeader}>
           <div>
@@ -712,7 +693,6 @@ export default function MissionForm() {
               </table>
             </div>
 
-            {/* Pagination Controls */}
             {totalPages > 1 && (
               <div style={styles.paginationRow}>
                 <span style={styles.paginationInfo}>
@@ -751,7 +731,6 @@ export default function MissionForm() {
         )}
       </div>
 
-      {/* Edit Mission Modal */}
       {editingMission && createPortal(
         <div style={styles.modalOverlay} className="animate-fade-in">
           <div className="card" style={styles.modalCard}>
@@ -885,7 +864,6 @@ export default function MissionForm() {
         document.body
       )}
 
-      {/* Custom Confirmation Popup */}
       <ConfirmModal
         isOpen={confirmDialog.isOpen}
         title={confirmDialog.title}
@@ -897,7 +875,6 @@ export default function MissionForm() {
         onCancel={() => setConfirmDialog({ ...confirmDialog, isOpen: false })}
       />
 
-      {/* Toast Alert Notification */}
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
     </div>
   );
@@ -927,18 +904,18 @@ const styles = {
     color: 'var(--text-secondary)',
   },
   formCard: {
-    padding: '1.5rem 2rem',
+    padding: '1rem 1.1rem',
   },
   cardHeader: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1rem',
-    marginBottom: '1.5rem',
+    gap: '0.75rem',
+    marginBottom: '1rem',
   },
   iconBadge: {
-    width: '42px',
-    height: '42px',
-    borderRadius: 'var(--radius-sm)',
+    width: '36px',
+    height: '36px',
+    borderRadius: '3px',
     backgroundColor: 'var(--primary-light)',
     display: 'flex',
     justifyContent: 'center',
@@ -994,9 +971,9 @@ const styles = {
   },
   vehicleBox: {
     backgroundColor: 'var(--background)',
-    padding: '1rem',
+    padding: '0.8rem',
     borderRadius: 'var(--radius-sm)',
-    border: '1px dashed var(--primary-light)',
+    border: '1px dashed var(--border)',
   },
   actions: {
     display: 'flex',
@@ -1004,7 +981,7 @@ const styles = {
     marginTop: '1rem',
   },
   tableCard: {
-    padding: '1.5rem 2rem',
+    padding: '1rem 1.1rem',
   },
   tableHeader: {
     display: 'flex',
@@ -1024,15 +1001,16 @@ const styles = {
     color: 'var(--text-muted)',
   },
   searchFilterInput: {
-    paddingLeft: '2.5rem',
-    paddingRight: '1rem',
-    height: '40px',
-    borderRadius: 'var(--radius-sm)',
+    paddingLeft: '2.35rem',
+    paddingRight: '0.75rem',
+    height: '32px',
+    borderRadius: '2px',
     border: '1px solid var(--border)',
-    backgroundColor: 'var(--background)',
+    backgroundColor: 'var(--surface)',
     color: 'var(--text-primary)',
-    width: '280px',
-    fontSize: '0.85rem',
+    width: '260px',
+    fontSize: '12px',
+    boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.06)',
   },
   table: {
     width: '100%',
@@ -1041,19 +1019,24 @@ const styles = {
     textAlign: 'left',
   },
   th: {
-    padding: '0.75rem 1rem',
+    padding: '0.45rem 0.65rem',
     backgroundColor: 'var(--background)',
-    borderBottom: '2px solid var(--border)',
+    borderBottom: '1px solid var(--border)',
+    borderRight: '1px solid var(--border)',
     color: 'var(--text-secondary)',
-    fontWeight: '600',
+    fontWeight: '700',
+    fontSize: '11px',
+    textTransform: 'uppercase',
+    letterSpacing: '0.3px',
   },
   tr: {
     borderBottom: '1px solid var(--border)',
   },
   td: {
-    padding: '0.75rem 1rem',
+    padding: '0.45rem 0.65rem',
     color: 'var(--text-primary)',
     verticalAlign: 'middle',
+    borderRight: '1px solid #eef2f7',
   },
   actionPdfBtn: {
     display: 'inline-flex',
@@ -1145,8 +1128,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    backdropFilter: 'blur(5px)',
+    backgroundColor: 'rgba(20, 28, 17, 0.55)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1158,7 +1140,8 @@ const styles = {
     maxWidth: '560px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    padding: '1.75rem 2rem',
+    padding: '1.15rem 1.25rem',
+    borderTop: '3px solid var(--primary)',
     boxShadow: 'var(--shadow-lg)',
   },
   modalHeader: {

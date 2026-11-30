@@ -11,7 +11,7 @@ export default function Login({ onLogin }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
+
     if (!username || !password) {
       setError('Veuillez remplir tous les champs.');
       return;
@@ -91,10 +91,6 @@ export default function Login({ onLogin }) {
             {loading ? 'Connexion en cours...' : 'Se connecter'}
           </button>
         </form>
-
-        <div style={styles.footer}>
-
-        </div>
       </div>
     </div>
   );
@@ -106,19 +102,21 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
     minHeight: '100vh',
-    background: 'radial-gradient(circle at top right, var(--primary-light), var(--background))',
+    backgroundColor: 'var(--background)',
+    backgroundImage: 'linear-gradient(to bottom, var(--background) 0%, var(--surface-hover) 100%)',
     padding: '1.5rem',
   },
   card: {
     width: '100%',
-    maxWidth: '420px',
-    padding: '2.5rem 2rem',
+    maxWidth: '400px',
+    padding: '1.75rem 1.75rem 1.5rem',
     borderRadius: 'var(--radius-lg)',
-    boxShadow: 'var(--shadow-xl)',
+    borderTop: '3px solid var(--primary)',
+    boxShadow: 'var(--shadow-lg)',
     textAlign: 'center',
   },
   header: {
-    marginBottom: '2rem',
+    marginBottom: '1.5rem',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',

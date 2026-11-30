@@ -21,7 +21,6 @@ export default function Dashboard({ setActiveTab }) {
     setToast({ message, title, type });
   };
 
-  // Employee History Search State
   const [searchMatricule, setSearchMatricule] = useState('');
   const [employeeHistory, setEmployeeHistory] = useState(null);
   const [searchError, setSearchError] = useState('');
@@ -58,7 +57,6 @@ export default function Dashboard({ setActiveTab }) {
     }
   };
 
-  // Close Leave Modal State
   const [selectedCongeToClose, setSelectedCongeToClose] = useState(null);
   const [closeActualReturnDate, setCloseActualReturnDate] = useState('');
   const [closeSubmitting, setCloseSubmitting] = useState(false);
@@ -87,12 +85,10 @@ export default function Dashboard({ setActiveTab }) {
         showToast(data.message || "Congé clôturé et solde mis à jour avec succès !", "Clôture Validée", "success");
         setTimeout(() => setCloseSuccessMsg(''), 5000);
 
-        // Refresh employee history if active
         if (searchMatricule.trim()) {
           handleEmployeeSearch();
         }
 
-        // Refresh recent dashboard conges & stats
         const statsData = await getDashboardStats();
         setRecentConges((statsData.recentConges || []).map(mapConge));
 
@@ -111,7 +107,6 @@ export default function Dashboard({ setActiveTab }) {
     }
   };
 
-  // Helper to map backend mission to frontend format
   const mapMission = (m) => ({
     ...m,
     employeeMatricule: m.employee ? m.employee.matricule : '',
@@ -125,7 +120,6 @@ export default function Dashboard({ setActiveTab }) {
     matriculeVehicule: m.matricule_vehicule,
   });
 
-  // Helper to map backend congé to frontend format
   const mapConge = (c) => ({
     ...c,
     employeeMatricule: c.employee ? c.employee.matricule : '',
@@ -156,7 +150,7 @@ export default function Dashboard({ setActiveTab }) {
           congesCount: data.congesCount,
           destinationsCount: data.destinationsCount
         });
-        
+
         setRecentMissions((data.recentMissions || []).map(mapMission));
         setRecentConges((data.recentConges || []).map(mapConge));
       } catch (err) {
@@ -179,7 +173,7 @@ export default function Dashboard({ setActiveTab }) {
 
   return (
     <div className="animate-fade-in" style={styles.container}>
-      {/* Dashboard Title Header */}
+
       <div style={styles.header}>
         <div>
           <h1 style={styles.title}>Tableau de Bord</h1>
@@ -188,7 +182,6 @@ export default function Dashboard({ setActiveTab }) {
         <span className="badge badge-success">Portail Actif</span>
       </div>
 
-      {/* KPI Stats Grid */}
       <div className="grid-cols-4" style={{ margin: '1.5rem 0' }}>
         <div className="card" style={styles.kpiCard}>
           <div style={{ ...styles.kpiIconBox, backgroundColor: 'var(--primary-light)' }}>
@@ -231,14 +224,13 @@ export default function Dashboard({ setActiveTab }) {
         </div>
       </div>
 
-      {/* Employee Search & History Section */}
       <div className="card" style={styles.historyCard}>
         <div style={styles.historyHeader}>
           <div>
             <h2 style={styles.sectionTitle}>Recherche & Historique Collaborateur</h2>
             <p style={styles.sectionSubtitle}>Consulter le solde de congé restant, l'historique des congés et des missions par matricule</p>
           </div>
-          
+
           <form onSubmit={handleEmployeeSearch} style={styles.searchForm}>
             <div style={styles.searchInputGroup}>
               <Search size={18} style={styles.searchIcon} />
@@ -266,7 +258,7 @@ export default function Dashboard({ setActiveTab }) {
 
         {employeeHistory && (
           <div style={styles.historyResultContainer} className="animate-fade-in">
-            {/* Employee Banner */}
+
             <div style={styles.employeeBanner}>
               <div style={styles.employeeMetaGroup}>
                 <div style={styles.empAvatarBig}>
@@ -286,7 +278,6 @@ export default function Dashboard({ setActiveTab }) {
                 </div>
               </div>
 
-              {/* Leave Balance Counters */}
               <div style={styles.leaveBalanceCounters}>
                 <div style={styles.counterBox}>
                   <span style={styles.counterLabel}>Solde Initial</span>
@@ -303,7 +294,6 @@ export default function Dashboard({ setActiveTab }) {
               </div>
             </div>
 
-            {/* Leave History Table */}
             <div style={{ marginTop: '1.5rem' }}>
               <h3 style={styles.tableTitle}>
                 <CalendarCheck size={18} color="var(--primary)" /> Historique des Congés ({employeeHistory.conges.length})
@@ -400,7 +390,6 @@ export default function Dashboard({ setActiveTab }) {
               )}
             </div>
 
-            {/* Mission History Table */}
             <div style={{ marginTop: '1.75rem' }}>
               <h3 style={styles.tableTitle}>
                 <FileSpreadsheet size={18} color="#3b82f6" /> Historique des Missions ({employeeHistory.missions.length})
@@ -457,9 +446,8 @@ export default function Dashboard({ setActiveTab }) {
         )}
       </div>
 
-      {/* Activity Split Columns */}
       <div style={styles.splitGrid}>
-        {/* Recent Missions */}
+
         <div className="card" style={styles.activityColumn}>
           <div style={styles.columnHeader}>
             <h3 style={styles.columnTitle}>Dernières Missions</h3>
@@ -489,7 +477,6 @@ export default function Dashboard({ setActiveTab }) {
           </div>
         </div>
 
-        {/* Recent Congés */}
         <div className="card" style={styles.activityColumn}>
           <div style={styles.columnHeader}>
             <h3 style={styles.columnTitle}>Derniers Congés</h3>
@@ -537,7 +524,6 @@ export default function Dashboard({ setActiveTab }) {
         </div>
       </div>
 
-      {/* Notification Success Toast */}
       {closeSuccessMsg && (
         <div style={styles.toastNotification} className="badge-success animate-fade-in">
           <CheckCircle size={18} />
@@ -545,7 +531,6 @@ export default function Dashboard({ setActiveTab }) {
         </div>
       )}
 
-      {/* Close Leave Modal */}
       {selectedCongeToClose && createPortal(
         <div style={styles.modalOverlay} className="animate-fade-in">
           <div className="card" style={styles.modalCard}>
@@ -589,7 +574,6 @@ export default function Dashboard({ setActiveTab }) {
                 />
               </div>
 
-              {/* Dynamic Calculation Preview */}
               {closeActualReturnDate && (
                 <div style={styles.calculationPreviewBox}>
                   <div style={styles.previewRow}>
@@ -635,7 +619,6 @@ export default function Dashboard({ setActiveTab }) {
         document.body
       )}
 
-      {/* Toast Alert Notification */}
       <ToastNotification toast={toast} onClose={() => setToast(null)} />
     </div>
   );
@@ -667,13 +650,13 @@ const styles = {
   kpiCard: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1.25rem',
-    padding: '1.25rem 1.5rem',
+    gap: '0.85rem',
+    padding: '0.85rem 1rem',
   },
   kpiIconBox: {
-    width: '48px',
-    height: '48px',
-    borderRadius: 'var(--radius-sm)',
+    width: '38px',
+    height: '38px',
+    borderRadius: '3px',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -718,9 +701,9 @@ const styles = {
     width: '100%',
   },
   actionBtnIcon: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
+    width: '34px',
+    height: '34px',
+    borderRadius: '3px',
     backgroundColor: 'var(--primary-light)',
     color: 'var(--primary)',
     display: 'flex',
@@ -747,11 +730,11 @@ const styles = {
   },
   splitGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-    gap: '1.5rem',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+    gap: '1rem',
   },
   activityColumn: {
-    padding: '1.5rem',
+    padding: '1rem 1.1rem',
   },
   columnHeader: {
     display: 'flex',
@@ -781,11 +764,11 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '0.75rem 1rem',
+    padding: '0.5rem 0.65rem',
     borderRadius: 'var(--radius-sm)',
     backgroundColor: 'var(--background)',
     border: '1px solid var(--border)',
-    transition: 'var(--transition)',
+    transition: 'background-color 0.1s ease-in-out',
   },
   listItemText: {
     display: 'flex',
@@ -800,18 +783,18 @@ const styles = {
     color: 'var(--text-secondary)',
   },
   downloadIconBtn: {
-    width: '32px',
-    height: '32px',
-    borderRadius: '50%',
-    border: 'none',
+    width: '28px',
+    height: '28px',
+    borderRadius: '2px',
+    border: '1px solid var(--border)',
     backgroundColor: 'var(--surface)',
     color: 'var(--primary)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     cursor: 'pointer',
-    boxShadow: 'var(--shadow-sm)',
-    transition: 'all 0.2s ease',
+    boxShadow: 'none',
+    transition: 'background-color 0.1s ease-in-out',
   },
   emptyText: {
     fontSize: '0.85rem',
@@ -820,7 +803,7 @@ const styles = {
     padding: '1rem 0',
   },
   historyCard: {
-    padding: '1.5rem 2rem',
+    padding: '1rem 1.1rem',
   },
   historyHeader: {
     display: 'flex',
@@ -851,15 +834,16 @@ const styles = {
     color: 'var(--text-muted)',
   },
   historySearchInput: {
-    paddingLeft: '2.5rem',
-    paddingRight: '1rem',
-    height: '42px',
-    borderRadius: 'var(--radius-sm)',
+    paddingLeft: '2.35rem',
+    paddingRight: '0.75rem',
+    height: '32px',
+    borderRadius: '2px',
     border: '1px solid var(--border)',
-    backgroundColor: 'var(--background)',
+    backgroundColor: 'var(--surface)',
     color: 'var(--text-primary)',
-    width: '260px',
-    fontSize: '0.875rem',
+    width: '250px',
+    fontSize: '12px',
+    boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.06)',
   },
   searchErrorBox: {
     marginTop: '1rem',
@@ -879,8 +863,8 @@ const styles = {
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: '1.5rem',
-    padding: '1.25rem',
+    gap: '1rem',
+    padding: '0.9rem 1rem',
     borderRadius: 'var(--radius-sm)',
     backgroundColor: 'var(--background)',
     border: '1px solid var(--border)',
@@ -891,13 +875,13 @@ const styles = {
     gap: '1rem',
   },
   empAvatarBig: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '50%',
+    width: '42px',
+    height: '42px',
+    borderRadius: '3px',
     backgroundColor: 'var(--primary)',
     color: '#ffffff',
     fontWeight: 'bold',
-    fontSize: '1.25rem',
+    fontSize: '1.05rem',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -960,19 +944,24 @@ const styles = {
     textAlign: 'left',
   },
   th: {
-    padding: '0.75rem 1rem',
+    padding: '0.45rem 0.65rem',
     backgroundColor: 'var(--background)',
-    borderBottom: '2px solid var(--border)',
+    borderBottom: '1px solid var(--border)',
+    borderRight: '1px solid var(--border)',
     color: 'var(--text-secondary)',
-    fontWeight: '600',
+    fontWeight: '700',
+    fontSize: '11px',
+    textTransform: 'uppercase',
+    letterSpacing: '0.3px',
   },
   tr: {
     borderBottom: '1px solid var(--border)',
   },
   td: {
-    padding: '0.75rem 1rem',
+    padding: '0.45rem 0.65rem',
     color: 'var(--text-primary)',
     verticalAlign: 'middle',
+    borderRight: '1px solid #eef2f7',
   },
   tableBtn: {
     display: 'inline-flex',
@@ -1002,12 +991,12 @@ const styles = {
   },
   toastNotification: {
     position: 'fixed',
-    bottom: '2rem',
-    right: '2rem',
+    bottom: '1rem',
+    right: '1rem',
     display: 'flex',
     alignItems: 'center',
-    gap: '0.75rem',
-    padding: '0.85rem 1.25rem',
+    gap: '0.6rem',
+    padding: '0.6rem 0.9rem',
     borderRadius: 'var(--radius-sm)',
     boxShadow: 'var(--shadow-md)',
     zIndex: 999,
@@ -1018,8 +1007,7 @@ const styles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    backdropFilter: 'blur(5px)',
+    backgroundColor: 'rgba(20, 28, 17, 0.55)',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1031,7 +1019,8 @@ const styles = {
     maxWidth: '520px',
     maxHeight: '90vh',
     overflowY: 'auto',
-    padding: '1.75rem 2rem',
+    padding: '1.15rem 1.25rem',
+    borderTop: '3px solid var(--primary)',
     boxShadow: 'var(--shadow-lg)',
   },
   modalHeader: {

@@ -20,13 +20,12 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
   return (
     <>
       <aside className="sidebar">
-        {/* Brand Header */}
+
         <div>
           <div style={styles.brand}>
             <img src="/logo.jpg" alt="SRM Logo" style={styles.logo} />
           </div>
 
-          {/* User Badge */}
           <div style={styles.userProfile}>
             <div style={styles.avatar}>
               {user.user ? user.user.charAt(0) : 'R'}
@@ -37,7 +36,6 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
             </div>
           </div>
 
-          {/* Menu Items */}
           <nav style={styles.nav}>
             {menuItems.map((item) => {
               const Icon = item.icon;
@@ -49,12 +47,12 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
                   onClick={() => setActiveTab(item.id)}
                   style={{
                     ...styles.navItem,
-                    backgroundColor: isActive ? 'var(--primary-light)' : 'transparent',
-                    color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                    fontWeight: isActive ? '600' : '500',
+                    backgroundColor: isActive ? 'var(--primary)' : 'transparent',
+                    color: isActive ? '#ffffff' : 'var(--text-secondary)',
+                    fontWeight: isActive ? '700' : '500',
                   }}
                 >
-                  <Icon size={20} style={{ color: isActive ? 'var(--primary)' : 'var(--text-muted)' }} />
+                  <Icon size={18} style={{ color: isActive ? '#ffffff' : 'var(--text-muted)' }} />
                   <span>{item.label}</span>
                   {isActive && <div style={styles.activeIndicator} />}
                 </button>
@@ -63,12 +61,11 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
           </nav>
         </div>
 
-        {/* Footer / Controls */}
         <div style={styles.footerControls}>
-          {/* Theme Toggle */}
-          <button 
+
+          <button
             id="theme-toggle-btn"
-            onClick={toggleTheme} 
+            onClick={toggleTheme}
             style={styles.controlButton}
             title={theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre'}
           >
@@ -85,10 +82,9 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
             )}
           </button>
 
-          {/* Logout Button */}
-          <button 
+          <button
             id="logout-btn"
-            onClick={() => setShowLogoutModal(true)} 
+            onClick={() => setShowLogoutModal(true)}
             style={{ ...styles.controlButton, ...styles.logoutButton }}
           >
             <LogOut size={18} style={styles.controlIcon} />
@@ -97,7 +93,6 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, theme
         </div>
       </aside>
 
-      {/* Confirmation Modal */}
       <ConfirmModal
         isOpen={showLogoutModal}
         title="Confirmation de déconnexion"
@@ -116,38 +111,39 @@ const styles = {
   brand: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.75rem',
-    paddingBottom: '1.5rem',
+    gap: '0.6rem',
+    paddingBottom: '0.85rem',
     borderBottom: '1px solid var(--border)',
-    marginBottom: '1.5rem',
+    marginBottom: '0.85rem',
   },
   logo: {
     width: '100%',
     height: 'auto',
-    maxHeight: '110px',
+    maxHeight: '86px',
     objectFit: 'contain',
-    padding: '0.25rem 0',
+    padding: '0.1rem 0',
   },
   userProfile: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.75rem',
-    padding: '0.75rem',
+    gap: '0.6rem',
+    padding: '0.5rem 0.6rem',
     borderRadius: 'var(--radius-sm)',
     backgroundColor: 'var(--background)',
-    marginBottom: '1.5rem',
+    border: '1px solid var(--border)',
+    marginBottom: '0.9rem',
   },
   avatar: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
+    width: '32px',
+    height: '32px',
+    borderRadius: '2px',
     backgroundColor: 'var(--primary)',
     color: '#ffffff',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     fontWeight: '700',
-    fontSize: '1rem',
+    fontSize: '0.9rem',
   },
   userInfo: {
     display: 'flex',
@@ -155,61 +151,55 @@ const styles = {
     textAlign: 'left',
   },
   userName: {
-    fontSize: '0.85rem',
-    fontWeight: '600',
+    fontSize: '0.8rem',
+    fontWeight: '700',
     color: 'var(--text-primary)',
   },
   userRole: {
-    fontSize: '0.75rem',
+    fontSize: '0.7rem',
     color: 'var(--text-muted)',
   },
   nav: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '0.5rem',
+    gap: '0.15rem',
   },
   navItem: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.85rem',
-    padding: '0.85rem 1rem',
+    gap: '0.6rem',
+    padding: '0.48rem 0.65rem',
     borderRadius: 'var(--radius-sm)',
-    border: 'none',
+    border: '1px solid transparent',
     width: '100%',
     textAlign: 'left',
     cursor: 'pointer',
     position: 'relative',
-    transition: 'all 0.2s ease',
+    transition: 'background-color 0.1s ease-in-out',
   },
   activeIndicator: {
-    position: 'absolute',
-    left: '0',
-    top: '25%',
-    height: '50%',
-    width: '4px',
-    backgroundColor: 'var(--primary)',
-    borderRadius: '0 4px 4px 0',
+    display: 'none',
   },
   footerControls: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '0.5rem',
+    gap: '0.2rem',
     borderTop: '1px solid var(--border)',
-    paddingTop: '1rem',
+    paddingTop: '0.75rem',
   },
   controlButton: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.75rem',
-    padding: '0.75rem 1rem',
+    gap: '0.55rem',
+    padding: '0.45rem 0.6rem',
     width: '100%',
-    border: 'none',
+    border: '1px solid transparent',
     backgroundColor: 'transparent',
     borderRadius: 'var(--radius-sm)',
     cursor: 'pointer',
-    fontSize: '0.875rem',
+    fontSize: '0.8rem',
     color: 'var(--text-secondary)',
-    transition: 'all 0.2s ease',
+    transition: 'background-color 0.1s ease-in-out',
     textAlign: 'left',
   },
   controlIcon: {

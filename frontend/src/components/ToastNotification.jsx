@@ -6,14 +6,15 @@ export default function ToastNotification({
   toast,
   onClose
 }) {
-  if (!toast || !toast.message) return null;
-
   useEffect(() => {
+    if (!toast || !toast.message) return;
     const timer = setTimeout(() => {
       if (onClose) onClose();
     }, 4500);
     return () => clearTimeout(timer);
   }, [toast, onClose]);
+
+  if (!toast || !toast.message) return null;
 
   const isSuccess = toast.type === 'success';
   const isError = toast.type === 'error';
@@ -23,22 +24,21 @@ export default function ToastNotification({
       className="animate-fade-in"
       style={{
         position: 'fixed',
-        top: '1.5rem',
-        right: '1.5rem',
+        top: '1rem',
+        right: '1rem',
         zIndex: 4000,
         display: 'flex',
         alignItems: 'center',
-        gap: '0.85rem',
-        padding: '0.9rem 1.25rem',
-        borderRadius: 'var(--radius-md)',
+        gap: '0.7rem',
+        padding: '0.65rem 0.9rem',
+        borderRadius: 'var(--radius-sm)',
         backgroundColor: 'var(--surface)',
         border: `1px solid ${
           isSuccess ? '#10b981' : isError ? '#dc2626' : 'var(--primary)'
         }`,
-        boxShadow: 'var(--shadow-xl)',
+        boxShadow: 'var(--shadow-lg)',
         maxWidth: '420px',
         color: 'var(--text-primary)',
-        backdropFilter: 'blur(8px)',
       }}
     >
       <div
@@ -46,9 +46,9 @@ export default function ToastNotification({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: '36px',
-          height: '36px',
-          borderRadius: '50%',
+          width: '30px',
+          height: '30px',
+          borderRadius: '2px',
           flexShrink: 0,
           backgroundColor: isSuccess
             ? 'rgba(16, 185, 129, 0.15)'
@@ -107,7 +107,7 @@ export default function ToastNotification({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '50%',
+          borderRadius: '2px',
         }}
         title="Fermer"
       >
