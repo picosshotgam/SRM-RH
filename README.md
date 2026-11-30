@@ -2,7 +2,6 @@
 
 Internal HR web application for **Société Régionale Multiservices Fès – Meknès (SRM)**. It manages business-trip orders, leave requests, leave balances, the employee directory, and PDF document generation.
 
-> **Project status:** demo / internship application. Authentication is intentionally simplified (`admin` / `admin`) and must not be used as-is in production.
 
 <p align="center">
   <img src="frontend/public/logo.jpg" alt="SRM logo" width="180" />
@@ -15,13 +14,6 @@ Internal HR web application for **Société Régionale Multiservices Fès – Me
 - [Animated demos](#animated-demos)
 - [Features](#features)
 - [Tech stack](#tech-stack)
-- [Project structure](#project-structure)
-- [Installation](#installation)
-- [Demo account](#demo-account)
-- [API](#api)
-- [Design](#design)
-- [Useful scripts](#useful-scripts)
-- [Known limitations](#known-limitations)
 
 ## Application architecture
 
