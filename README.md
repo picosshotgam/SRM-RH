@@ -53,9 +53,7 @@ flowchart TB
   style Backend fill:#111827,stroke:#6b7280,stroke-width:1.5px,color:#ffffff
 ```
 
-In short: the **React app** draws the screens and makes PDFs in the browser. It sends requests to the **Laravel API**, which reads and writes the **MySQL** database.
 
-> **A note on `localhost:5173`:** while developing, Vite serves the React app on that local port, which is why you open `http://localhost:5173`. It is only a development tool, not part of the app's logic; in production the built React files are served as plain static files.
 
 ## Use case diagram
 
