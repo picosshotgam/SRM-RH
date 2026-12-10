@@ -19,19 +19,15 @@ PDF documents, with a dedicated self-service space for employees.
 
 ## Demo — current version
 
-| Lockout protection | HR approvals |
-| --- | --- |
-| ![Lockout](docs/gifs/login-lockout.gif) | ![Approvals](docs/gifs/admin-approvals.gif) |
+**Admin tour** — dashboard → missions → leaves → calendar → employee directory → approvals → accounts.
 
-| HR calendar | Account management |
-| --- | --- |
-| ![Calendar](docs/gifs/admin-calendar.gif) | ![Accounts](docs/gifs/admin-accounts.gif) |
+![Admin tour](docs/gifs/demo-admin.gif)
 
-| Employee space | Leave request |
-| --- | --- |
-| ![Employee space](docs/gifs/employee-space.gif) | ![Leave](docs/gifs/employee-leave.gif) |
+**Employee tour** — personal space → leave history → new request with working-day count → missions.
 
-*Recorded on the current version. All names and records are seeded demo data.*
+![Employee tour](docs/gifs/demo-employee.gif)
+
+All names and records are **seeded demo data**, not real SRM employees.
 
 ---
 
@@ -65,70 +61,23 @@ PDF documents, with a dedicated self-service space for employees.
 
 ## Architecture — current version
 
-```mermaid
-flowchart TB
-  subgraph CLIENT["React 19 SPA — French UI"]
-    HRV["HR space<br/>dashboard • missions • leaves<br/>approvals • calendar • accounts"]
-    EMPV["Employee space<br/>profile • balance • leaves<br/>missions • notifications"]
-    POLL["Notification poller<br/>30 s + tab focus"]
-    PDF["PDF export<br/>(jsPDF)"]
-  end
+![Architecture](docs/diagrams/architecture.png)
 
-  subgraph API["Laravel 10 REST API — 46 routes"]
-    AUTH["Auth + Sanctum tokens"]
-    ROLE["Role middleware<br/>rh_admin / employee"]
-    CTRL["Controllers<br/>8 modules"]
-    DOMAIN["Domain layer<br/>working days • availability<br/>activation links"]
-  end
-
-  DB[("MySQL 8<br/>7 models • 21 migrations")]
-  MAIL["Mail driver (log)<br/>+ copyable links"]
-
-  CLIENT -->|"JSON over HTTPS"| API
-  API --> DB
-  API --> MAIL
-```
+Three tiers, top to bottom: the **React 19 SPA** (screens, HTTP client, PDF export) talks to the
+**Laravel 10 REST API** (routes, Sanctum authentication and role middleware, controllers, domain
+layer, Eloquent models), which reads and writes **MySQL 8**. Requests travel as JSON over HTTP;
+the API accesses the database in SQL.
 
 ---
 
 ## Use cases — current version
 
-```mermaid
-flowchart LR
-  HR(["HR administrator"])
-  EMP(["Employee"])
+![Use cases](docs/diagrams/use-case.png)
 
-  subgraph SYS["SRM RH"]
-    direction TB
-    A1["Manage employees"]
-    A2["Manage missions + PDF"]
-    A3["Manage leaves"]
-    A4["Approve / reject requests"]
-    A5["Consult HR calendar"]
-    A6["Manage accounts"]
-    A7["Generate activation / reset links"]
-
-    E1["View profile and balance"]
-    E2["Request leave"]
-    E3["Cancel pending leave"]
-    E4["View missions"]
-    E5["Receive notifications"]
-  end
-
-  HR --- A1
-  HR --- A2
-  HR --- A3
-  HR --- A4
-  HR --- A5
-  HR --- A6
-  HR --- A7
-
-  EMP --- E1
-  EMP --- E2
-  EMP --- E3
-  EMP --- E4
-  EMP --- E5
-```
+Two actors: the **HR administrator** manages employees, missions, leaves, approvals, the calendar
+and accounts; the **employee** consults their space, requests or cancels leave, views missions,
+receives notifications and activates or resets their account. Managing missions includes generating
+a PDF; managing or requesting leave includes computing working days.
 
 ---
 
@@ -144,28 +93,6 @@ flowchart LR
 Verified by **32 authentication and authorization tests (148 assertions)** covering lockout, token reuse, link expiry, purpose separation, cross-role access and self-service scoping. A manual SQL-injection attempt on login returned `401`.
 
 > Pre-production checklist: `APP_DEBUG=false`, dedicated MySQL user, restricted CORS, expiring tokens, HTTPS and security headers.
-
----
-
-## Roles and demo accounts
-
-| Role | Access | Demo account |
-| --- | --- | --- |
-| `rh_admin` | Dashboard, employees, missions, leaves, approvals, calendar, accounts | `admin` / `admin` |
-| `employee` | Own profile, balance, leaves, missions, notifications | `M1001` – `M1005` / `employe123` |
-
-All accounts and data above are **seeded demo data**, not real SRM employees.
-
----
-
-## Business rules
-
-- Working days are **Monday–Friday**, excluding the Moroccan public holidays stored in the database.
-- Working days are always computed server-side; a count sent by the browser is ignored.
-- A leave is refused if the balance is insufficient, if it overlaps another leave, if it clashes with a mission, or if the substitute is unavailable.
-- Editing or closing an approved leave adjusts the balance by the difference; unused days are refunded.
-- An employee only ever sees their own data.
-- An account cannot be used before activation; a deactivated account cannot log in.
 
 ---
 
@@ -195,6 +122,17 @@ The test names read as the specification: *“editing a leave recomputes days an
 
 ---
 
+## Business rules
+
+- Working days are **Monday–Friday**, excluding the Moroccan public holidays stored in the database.
+- Working days are always computed server-side; a count sent by the browser is ignored.
+- A leave is refused if the balance is insufficient, if it overlaps another leave, if it clashes with a mission, or if the substitute is unavailable.
+- Editing or closing an approved leave adjusts the balance by the difference; unused days are refunded.
+- An employee only ever sees their own data.
+- An account cannot be used before activation; a deactivated account cannot log in.
+
+---
+
 ## Tech stack
 
 | Layer | Technology |
@@ -212,7 +150,18 @@ The application runs on the SRM internal network: MySQL, the Laravel API and the
 frontend, served over the LAN. Start, stop and test scripts, environment files and the
 database configuration are kept with the source code, which is not distributed.
 
-Development URLs: app `http://127.0.0.1:5173`, API `http://127.0.0.1:8000/api`.
+---
+
+## Hardest problems I hit
+
+| Problem | Root cause | What fixed it |
+| --- | --- | --- |
+| Pages felt slow — 0.3 to 1 s per request | OPcache was disabled, so PHP rebuilt the framework on every call; the dev server also handled one request at a time | OPcache enabled, indexed queries, Apache/PHP-FPM for real use — endpoints now measure **20–90 ms** |
+| Leave days were wrong around weekends and holidays | Counting in the browser, with no holiday table and the wrong timezone | Server-side working-day engine, `Africa/Casablanca`, Moroccan holidays in the database |
+| Balances drifted after editing or closing a leave | Only whole leaves were refunded | The difference is recomputed and refunded on edit, close and early return |
+| The approval badge downloaded every pending leave every 30 s | The endpoint loaded full rows just to show a number | `COUNT(*)` plus a `LIMIT 5` preview |
+| Employees missed an approval decided between two polls | Comparison used a `localStorage` snapshot | Server-side notification feed with a `seen_at` timestamp, refreshed on tab focus |
+| Pending leaves appeared as “Approuvé” in the HR list | The status cell was hard-coded | Status badge now reads the real status |
 
 ---
 
@@ -223,18 +172,3 @@ the database and the deployment configuration are the confidential property of
 **Société Régionale Multiservices Fès – Meknès** and are not published.
 
 Unauthorized copying, distribution or reuse of the source code is prohibited.
-
----
-
-## Limitations and roadmap
-
-- Email delivery is not configured: activation and reset links are generated and can be copied manually.
-- The annual leave allowance is a fixed value; making it configurable per employee is a next step.
-- Balances are a stored counter; a full debit/credit ledger is the longer-term evolution.
-- No audit log of HR actions yet.
-- Pre-production hardening: `APP_DEBUG=false`, dedicated database user, restricted CORS, expiring tokens, HTTPS, security headers.
-- No end-to-end browser tests yet (unit/component tests only).
-
----
-
-*SRM RH — internship project, 6 months. Documentation in French, German and English available on request.*
