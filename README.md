@@ -1,7 +1,8 @@
 # SRM RH — Human Resources Management Portal
 
 Internal HR web application for **Société Régionale Multiservices Fès – Meknès (SRM)**.
-It manages business-trip orders, leave requests, leave balances, the employee directory and PDF document generation.
+It manages employees, leave requests, leave balances, business-trip orders, approvals and
+PDF documents, with a dedicated self-service space for employees.
 
 **Developed over 6 months** as an internship project.
 
@@ -16,49 +17,118 @@ It manages business-trip orders, leave requests, leave balances, the employee di
 
 ---
 
-## Demo
+## Demo — current version
 
-| Login & dashboard | Employee search & history |
+| Lockout protection | HR approvals |
 | --- | --- |
-| ![Login](docs/gifs/login.gif) | ![Dashboard](docs/gifs/dashboard.gif) |
+| ![Lockout](docs/gifs/login-lockout.gif) | ![Approvals](docs/gifs/admin-approvals.gif) |
 
-| Leave request | Business-trip order |
+| HR calendar | Account management |
 | --- | --- |
-| ![Leave](docs/gifs/conge.gif) | ![Mission](docs/gifs/mission.gif) |
+| ![Calendar](docs/gifs/admin-calendar.gif) | ![Accounts](docs/gifs/admin-accounts.gif) |
 
-| Employee directory |
-| --- |
-| ![Employees](docs/gifs/employees.gif) |
+| Employee space | Leave request |
+| --- | --- |
+| ![Employee space](docs/gifs/employee-space.gif) | ![Leave](docs/gifs/employee-leave.gif) |
+
+*Recorded on the current version. All names and records are seeded demo data.*
 
 ---
 
-## Why it's different
+## What this version adds
 
-| | Point | What it means |
-| --- | --- | --- |
-| 1 | **Server-side rules** | Working days, balances, overlaps and roles are recomputed by the API. A modified client request cannot cheat the result. |
-| 2 | **Working-day engine** | Leave is counted Monday–Friday, excluding Moroccan public holidays. The client mirrors it for preview; the server recomputes before saving. |
-| 3 | **Balance accounting** | Editing or closing a leave refunds the difference automatically. |
-| 4 | **Conflict prevention** | Overlapping leaves, leave-vs-mission clashes and unavailable substitutes are refused. |
-| 5 | **Role isolation** | `rh_admin` and `employee` are separated by middleware, not by hidden buttons. |
-| 6 | **Employee self-service** | Employees check their balance, request leave, follow missions and receive notifications. |
-| 7 | **Test coverage** | 119 automated tests, including the tricky rules: holidays, refunds, lockout, link expiry, tampered inputs. |
+### HR / admin side
+
+| Addition | Detail |
+| --- | --- |
+| **Approval workflow** | Pending queue with a live badge, approve / reject with reason, revalidation of conflicts at approval time |
+| **HR calendar** | Approved leaves and missions by month, department filter, optional pending requests, “Absents aujourd'hui”, Moroccan public holidays |
+| **Account management** | Create accounts, copy activation links, send 1-hour reset links, deactivate, delete, protect the HR's own account |
+| **Leave engine** | Server-side working-day count, balance deduction, refunds on edit, early return (close) with unused-day refund |
+| **Login protection** | 5 failed attempts → 15-minute lock, live countdown, per-IP throttling |
+| **Missions** | Business-trip orders with PDF generation |
+| **Notifications** | Badge and toast for new pending requests |
+
+### Employee side
+
+| Addition | Detail |
+| --- | --- |
+| **Self-service space** | Profile, department, remaining balance, leave and mission history |
+| **Leave request** | Working-day preview excluding weekends and holidays, substitute selection, balance check |
+| **Cancel request** | Cancel a pending request without HR intervention |
+| **My missions** | Mission list with status and notification badge |
+| **Notifications** | Refresh every 30 s and immediately when the tab regains focus, acknowledged server-side |
+| **Activation** | Personal activation link, password set by the employee, never by HR |
+| **Password reset** | Self-service 1-hour, single-use reset link |
 
 ---
 
-## Architecture
+## Architecture — current version
+
+```mermaid
+flowchart TB
+  subgraph CLIENT["React 19 SPA — French UI"]
+    HRV["HR space<br/>dashboard • missions • leaves<br/>approvals • calendar • accounts"]
+    EMPV["Employee space<br/>profile • balance • leaves<br/>missions • notifications"]
+    POLL["Notification poller<br/>30 s + tab focus"]
+    PDF["PDF export<br/>(jsPDF)"]
+  end
+
+  subgraph API["Laravel 10 REST API — 46 routes"]
+    AUTH["Auth + Sanctum tokens"]
+    ROLE["Role middleware<br/>rh_admin / employee"]
+    CTRL["Controllers<br/>8 modules"]
+    DOMAIN["Domain layer<br/>working days • availability<br/>activation links"]
+  end
+
+  DB[("MySQL 8<br/>7 models • 21 migrations")]
+  MAIL["Mail driver (log)<br/>+ copyable links"]
+
+  CLIENT -->|"JSON over HTTPS"| API
+  API --> DB
+  API --> MAIL
+```
+
+---
+
+## Use cases — current version
 
 ```mermaid
 flowchart LR
-  U(["User<br/>browser"]) --> UI["React SPA<br/>17 components"]
-  UI -->|"JSON / HTTPS"| API["Laravel REST API"]
-  API --> M[("MySQL<br/>srm_rh")]
-  UI --> PDF["PDF export<br/>(jsPDF)"]
-```
+  HR(["HR administrator"])
+  EMP(["Employee"])
 
-- **Frontend:** React 19 + Vite, French UI, light/dark theme.
-- **Backend:** Laravel 10 REST API, Sanctum token authentication.
-- **Database:** MySQL 8, 7 models, 21 migrations.
+  subgraph SYS["SRM RH"]
+    direction TB
+    A1["Manage employees"]
+    A2["Manage missions + PDF"]
+    A3["Manage leaves"]
+    A4["Approve / reject requests"]
+    A5["Consult HR calendar"]
+    A6["Manage accounts"]
+    A7["Generate activation / reset links"]
+
+    E1["View profile and balance"]
+    E2["Request leave"]
+    E3["Cancel pending leave"]
+    E4["View missions"]
+    E5["Receive notifications"]
+  end
+
+  HR --- A1
+  HR --- A2
+  HR --- A3
+  HR --- A4
+  HR --- A5
+  HR --- A6
+  HR --- A7
+
+  EMP --- E1
+  EMP --- E2
+  EMP --- E3
+  EMP --- E4
+  EMP --- E5
+```
 
 ---
 
@@ -88,25 +158,14 @@ All accounts and data above are **seeded demo data**, not real SRM employees.
 
 ---
 
-## Features
+## Business rules
 
-**HR space**
-
-- Dashboard with employee, mission, leave and destination counters.
-- Employee directory, search by matricule, leave and mission history.
-- Leave management: working-day count, balance checks, refunds, early return.
-- Approval queue with badge, approve / reject with reason.
-- HR calendar: approved leaves, missions, department filter, optional pending, “Absents aujourd'hui”, public holidays.
-- Account management: create accounts, activation links, password-reset links, deactivate, delete.
-- PDF business-trip orders.
-
-**Employee space**
-
-- Personal profile, department and remaining balance.
-- Leave request with working-day preview and substitute selection.
-- Cancel a pending request.
-- Mission list and notification badge.
-- Notifications refresh every 30 s and immediately when the tab regains focus.
+- Working days are **Monday–Friday**, excluding the Moroccan public holidays stored in the database.
+- Working days are always computed server-side; a count sent by the browser is ignored.
+- A leave is refused if the balance is insufficient, if it overlaps another leave, if it clashes with a mission, or if the substitute is unavailable.
+- Editing or closing an approved leave adjusts the balance by the difference; unused days are refunded.
+- An employee only ever sees their own data.
+- An account cannot be used before activation; a deactivated account cannot log in.
 
 ---
 
@@ -136,16 +195,6 @@ The test names read as the specification: *“editing a leave recomputes days an
 
 ---
 
-## Business rules
-
-- Working days are **Monday–Friday**, excluding the Moroccan public holidays stored in the database.
-- Working days are always computed server-side; a count sent by the browser is ignored.
-- A leave is refused if the balance is insufficient, if it overlaps another leave, if it clashes with a mission, or if the substitute is unavailable.
-- Editing or closing an approved leave adjusts the balance by the difference; unused days are refunded.
-- An employee only ever sees their own data.
-
----
-
 ## Tech stack
 
 | Layer | Technology |
@@ -153,7 +202,7 @@ The test names read as the specification: *“editing a leave recomputes days an
 | Frontend | React 19, Vite 8, React Testing Library, Vitest, jsPDF |
 | Backend | Laravel 10, PHP 8.2, Sanctum, PHPUnit 10 |
 | Database | MySQL 8 (dev + isolated test schema) |
-| Tooling | PowerShell scripts, oxlint, ESLint-compatible rules |
+| Tooling | PowerShell scripts, oxlint |
 
 ---
 
