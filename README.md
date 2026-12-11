@@ -1,5 +1,9 @@
 # SRM RH — Human Resources Management Portal
 
+<p align="center">
+  <img src="docs/logo.jpg" alt="SRM logo" width="150" />
+</p>
+
 Internal HR web application for **Société Régionale Multiservices Fès – Meknès (SRM)**.
 It manages employees, leave requests, leave balances, business-trip orders, approvals and
 PDF documents, with a dedicated self-service space for employees.
@@ -17,15 +21,135 @@ PDF documents, with a dedicated self-service space for employees.
 
 ---
 
-## Demo — current version
+## Architecture
 
-**Admin tour** — dashboard → missions → leaves → calendar → employee directory → approvals → accounts.
+![Architecture](docs/diagrams/architecture.png)
 
-![Admin tour](docs/gifs/demo-admin.gif)
+Three tiers, top to bottom: the **React 19 SPA** (screens, HTTP client, PDF export) talks to the
+**Laravel 10 REST API** (routes, Sanctum authentication and role middleware, controllers, domain
+layer, Eloquent models), which reads and writes **MySQL 8**. Requests travel as JSON over HTTP;
+the API accesses the database in SQL.
 
-**Employee tour** — personal space → leave history → new request with working-day count → missions.
+---
 
-![Employee tour](docs/gifs/demo-employee.gif)
+## Use cases
+
+![Use cases](docs/diagrams/use-case.png)
+
+Two actors: the **HR administrator** manages employees, missions, leaves, approvals, the calendar
+and accounts; the **employee** consults their space, requests or cancels leave, views missions,
+receives notifications and activates or resets their account. Managing missions includes generating
+a PDF; managing or requesting leave includes computing working days.
+
+---
+
+## Demo
+
+All captures are taken from the running application at full window size, with the seeded demo data.
+
+### Login
+
+**Invalid credentials.** A wrong password returns a clear message — *“Identifiants de connexion
+incorrects.”* — without revealing whether the username exists.
+
+![Invalid credentials](docs/gifs/login-error.gif)
+
+**Brute-force protection.** After five wrong passwords the account is locked for 15 minutes: the
+form explains why, shows a live countdown (*“Réessayer dans 14:59”*) and disables the button. We
+added this so a script cannot keep guessing passwords; a real employee simply waits for the lock
+to expire or asks HR for a new reset link.
+
+![Account lockout](docs/gifs/login-lockout.gif)
+
+## Admin space
+
+### Dashboard
+
+The HR lands on the live KPIs — employees, mission orders, leave requests and active destinations
+— then searches employee **M1001** by matricule and immediately gets the remaining balance, the
+leave history and the mission history.
+
+![Dashboard](docs/gifs/admin-dashboard.gif)
+
+### Missions
+
+The HR opens the mission list and clicks **Nouveau Ordre de Mission**. The form looks the employee
+up by matricule, then captures destination, reason, dates, transport and — for a service vehicle —
+the brand and plate, before printing the PDF order.
+
+![Missions](docs/gifs/admin-missions.gif)
+
+### Leaves
+
+The HR opens the leave list and starts **Nouvelle Demande de Congé**: the matricule lookup fills the
+employee and the remaining balance, the dates compute the working days, and the interim must belong
+to the same department.
+
+![Leaves](docs/gifs/admin-conges.gif)
+
+### Calendar
+
+The monthly planning shows approved leaves and missions, the **Absents aujourd'hui** strip (always
+today, independent of the displayed month), Moroccan public holidays, and the month navigation used
+here to go back to November.
+
+![Calendar](docs/gifs/admin-calendar.gif)
+
+### Employees
+
+The HR adds a new collaborator — **M1006, Salma ZAHRAOUI, Assistante RH, support department** — and
+saves. The success toast confirms the record and the directory, now 8 people, finds her immediately
+through the search field.
+
+![Employees](docs/gifs/admin-employees.gif)
+
+### Approvals
+
+The pending queue lists every request with the employee, interim, period, working days and reason.
+Each request is re-checked for conflicts and balance before **Approuver**, or refused with a reason.
+
+![Approvals](docs/gifs/admin-approvals.gif)
+
+### Accounts
+
+The HR creates the account of the employee just added, selects **M1006** and the login and email are
+filled automatically. On save, the 48-hour activation link is generated; the modal displays it and
+**Copier le lien** copies it, because the mail driver only logs messages in this environment. The
+account then appears as *En attente d'activation* — HR never sets the password.
+
+![Accounts](docs/gifs/admin-accounts.gif)
+
+## Employee space
+
+### My space
+
+The employee sees only their own record, resolved from the token: name, function, department, the
+remaining balance (**6 days**), 5 missions and 1 pending request, plus the latest leaves and
+missions.
+
+![My space](docs/gifs/employee-space.gif)
+
+### My leaves
+
+Seven requests cover the whole lifecycle — *En attente*, *Approuvé*, *Refusé* with the HR reason,
+and *Terminé* after the actual return — with the cancel action available only on a pending request.
+
+![My leaves](docs/gifs/employee-conges.gif)
+
+### New leave request
+
+The employee picks the start, end and return dates; the app previews **5 working days** (weekends
+and holidays excluded), then chooses an interim from the same department before sending the request
+to HR.
+
+![New leave request](docs/gifs/employee-request.gif)
+
+### My missions
+
+Five past mission orders with destination, reason, period, transport and status, each with its PDF
+download.
+
+![My missions](docs/gifs/employee-missions.gif)
 
 All names and records are **seeded demo data**, not real SRM employees.
 
@@ -56,28 +180,6 @@ All names and records are **seeded demo data**, not real SRM employees.
 | **Notifications** | Refresh every 30 s and immediately when the tab regains focus, acknowledged server-side |
 | **Activation** | Personal activation link, password set by the employee, never by HR |
 | **Password reset** | Self-service 1-hour, single-use reset link |
-
----
-
-## Architecture — current version
-
-![Architecture](docs/diagrams/architecture.png)
-
-Three tiers, top to bottom: the **React 19 SPA** (screens, HTTP client, PDF export) talks to the
-**Laravel 10 REST API** (routes, Sanctum authentication and role middleware, controllers, domain
-layer, Eloquent models), which reads and writes **MySQL 8**. Requests travel as JSON over HTTP;
-the API accesses the database in SQL.
-
----
-
-## Use cases — current version
-
-![Use cases](docs/diagrams/use-case.png)
-
-Two actors: the **HR administrator** manages employees, missions, leaves, approvals, the calendar
-and accounts; the **employee** consults their space, requests or cancels leave, views missions,
-receives notifications and activates or resets their account. Managing missions includes generating
-a PDF; managing or requesting leave includes computing working days.
 
 ---
 
@@ -140,7 +242,6 @@ The test names read as the specification: *“editing a leave recomputes days an
 | Frontend | React 19, Vite 8, React Testing Library, Vitest, jsPDF |
 | Backend | Laravel 10, PHP 8.2, Sanctum, PHPUnit 10 |
 | Database | MySQL 8 (dev + isolated test schema) |
-| Tooling | PowerShell scripts, oxlint |
 
 ---
 
@@ -158,10 +259,6 @@ database configuration are kept with the source code, which is not distributed.
 | --- | --- | --- |
 | Pages felt slow — 0.3 to 1 s per request | OPcache was disabled, so PHP rebuilt the framework on every call; the dev server also handled one request at a time | OPcache enabled, indexed queries, Apache/PHP-FPM for real use — endpoints now measure **20–90 ms** |
 | Leave days were wrong around weekends and holidays | Counting in the browser, with no holiday table and the wrong timezone | Server-side working-day engine, `Africa/Casablanca`, Moroccan holidays in the database |
-| Balances drifted after editing or closing a leave | Only whole leaves were refunded | The difference is recomputed and refunded on edit, close and early return |
-| The approval badge downloaded every pending leave every 30 s | The endpoint loaded full rows just to show a number | `COUNT(*)` plus a `LIMIT 5` preview |
-| Employees missed an approval decided between two polls | Comparison used a `localStorage` snapshot | Server-side notification feed with a `seen_at` timestamp, refreshed on tab focus |
-| Pending leaves appeared as “Approuvé” in the HR list | The status cell was hard-coded | Status badge now reads the real status |
 
 ---
 
