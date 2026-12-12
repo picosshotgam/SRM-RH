@@ -8,13 +8,12 @@ Internal HR web application for **Société Régionale Multiservices Fès – Me
 It manages employees, leave requests and balances, mission orders, approvals, a shared calendar,
 user accounts and PDF documents, with a self-service space for employees.
 
-**Developed over 6 months** as an internship project. The interface is in French.
+**Started during a 2-month internship** and developed further afterwards. The interface is in French.
 
 ![Laravel](https://img.shields.io/badge/Laravel-10-FF2D20?logo=laravel&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)
-![development](https://img.shields.io/badge/development-6%20months-blue)
 
 > **Confidentiality.** The source code is the property of SRM and is not distributed.
 > This repository documents the project for evaluation purposes only.
@@ -241,7 +240,7 @@ The test names read as the specification: *“editing a leave recomputes days an
 
 ## Deployment (internal)
 
-The application runs on the SRM internal network: MySQL, the Laravel API and the React
+Designed to run on the SRM internal network: MySQL, the Laravel API and the React
 frontend, served over the LAN. Start, stop and test scripts, environment files and the
 database configuration are kept with the source code, which is not distributed.
 
@@ -253,7 +252,7 @@ database configuration are kept with the source code, which is not distributed.
 
 ---
 
-## Problems I had and solved
+## Problems I faced
 
 | Problem | Root cause | What fixed it |
 | --- | --- | --- |
