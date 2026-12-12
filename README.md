@@ -37,9 +37,11 @@ the API accesses the database in SQL.
 
 Two actors: the **HR administrator** manages employees, missions, leaves, approvals, the calendar
 and accounts, and receives notifications of new requests; the **employee** consults their space,
-requests or cancels leave, views missions, receives notifications and activates their account or
-resets a forgotten password. Generating a PDF **extends** mission management (optional);
-computing working days is **included** in managing and requesting leave (always).
+requests or cancels leave, views their leaves and missions, receives notifications and activates
+their account or resets a forgotten password. Generating a PDF **extends** four use cases (optional):
+HR can generate mission and leave PDFs; the employee downloads the PDF of a mission assigned by HR,
+and the PDF of a leave only after approval. Computing working days is **included** in managing and
+requesting leave (always).
 
 ---
 
