@@ -252,6 +252,7 @@ database configuration are kept with the source code, which is not distributed.
 ## Known limitations
 
 - **Email is not delivered yet.** The mail driver only writes messages to the log. HR copies the activation or reset link from the modal and hands it over; the modal still reads *“Email envoyé”* in this setup, because the log driver reports success.
+- **Deleting an employee also deletes their history.** A design weakness: the database removes the employee's leaves and missions with them (`ON DELETE CASCADE`). Planned fix: deactivate departing employees (status + leaving date) instead of deleting them, switch the history foreign keys to `RESTRICT`, and allow a hard delete only for records with no history.
 
 ---
 
