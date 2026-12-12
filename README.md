@@ -255,11 +255,10 @@ database configuration are kept with the source code, which is not distributed.
 
 ---
 
-## Hardest problems I hit
+## Problems I had and solved
 
 | Problem | Root cause | What fixed it |
 | --- | --- | --- |
-| Pages felt slow — 0.3 to 1 s per request | OPcache was disabled, so PHP rebuilt the framework on every call; the dev server also handled one request at a time | OPcache enabled, indexed queries, Apache/PHP-FPM for real use — endpoints now measure **20–90 ms** |
 | Leave days were wrong around weekends and holidays | Counting in the browser, with no holiday table and the wrong timezone | Server-side working-day engine, `Africa/Casablanca`, Moroccan holidays in the database |
 
 ---
