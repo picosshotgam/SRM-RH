@@ -84,8 +84,6 @@ computing working days is **included** in managing and requesting leave (always)
 
 Covered by the authentication and authorization tests listed below: lockout, token reuse, link expiry, purpose separation, cross-role access and self-service scoping. A manual SQL-injection attempt on login returned `401`.
 
-> Pre-production checklist: `APP_DEBUG=false`, dedicated MySQL user, restricted CORS, expiring tokens, HTTPS and security headers.
-
 ---
 
 ## Demo
